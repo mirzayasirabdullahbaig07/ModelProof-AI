@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ModelProof AI - audit your ML project for data leakage</title>
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<header><h1>ModelProof AI</h1><p>Upload a CSV. Find data leakage and inflated accuracy before you trust your model. Runs fully in your browser - your data never leaves your computer.</p></header>
+<main>
+<section class="card" id="setup">
+<h2>1. Upload data</h2>
+<input type="file" id="file" accept=".csv" />
+<button id="sample" class="ghost">Or try a sample with built-in problems</button>
+<div id="cols" hidden>
+<h2>2. Describe the task</h2>
+<label>Target column (binary classification) <select id="target"></select></label>
+<label>Group column, optional (e.g. patient_id, customer_id) <select id="group"></select></label>
+<label>Time column, optional (rows sorted by it for a time-based split) <select id="time"></select></label>
+<button id="run">Run audit</button>
+</div>
+</section>
+<section id="out" hidden>
+<div class="card" id="verdict"></div>
+<div class="card"><h2>Findings</h2><div id="findings"></div></div>
+<div class="card"><h2>Model results under different evaluations</h2><div id="results"></div></div>
+<div class="card"><h2>Plain-language explanation (optional, free)</h2>
+<p class="muted">Uses your own free Google Gemini API key. Only the findings text is sent, never your data. The key stays in this tab's memory.</p>
+<input type="password" id="key" placeholder="Gemini API key" />
+<input type="text" id="model" value="gemini-2.0-flash" />
+<button id="explain" class="ghost">Explain findings</button>
+<pre id="llm"></pre></div>
+<button id="download">Download report (.md)</button>
+</section>
+</main>
+<footer>ModelProof AI - browser-only, no backend. Checks are heuristics: they flag risks, they do not prove a problem.</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
