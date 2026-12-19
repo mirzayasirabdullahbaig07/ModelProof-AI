@@ -3,38 +3,115 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ModelProof AI - audit your ML project for data leakage</title>
+<title>ModelProof AI | Audit ML projects for data leakage</title>
+<meta name="description" content="An AI agent that audits machine learning projects for data leakage, bad splits and inflated accuracy, in your browser." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d7cff'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 8.5-8 10-4.5-1.500-8-5-8-10V9z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M12.500 16l2.500 2.500 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-<header><h1>ModelProof AI</h1><p>Upload a CSV. Find data leakage and inflated accuracy before you trust your model. Runs fully in your browser - your data never leaves your computer.</p></header>
+<nav class="nav"><div class="wrap navin">
+  <a class="brand" href="#/"><svg width="28" height="28" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d7cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M16 6l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V9z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12.5 16l2.5 2.5 5-5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>ModelProof <b>AI</b></span></a>
+  <div class="links"><a href="#/" data-nav="home">Home</a><a href="#/audit" data-nav="audit">Audit</a><a href="#/how" data-nav="how">How it works</a><a href="#/team" data-nav="team">Team</a></div>
+  <a class="btn sm" href="#/audit">Launch audit</a>
+</div></nav>
+
 <main>
-<section class="card" id="setup">
-<h2>1. Upload data</h2>
-<input type="file" id="file" accept=".csv" />
-<button id="sample" class="ghost">Or try a sample with built-in problems</button>
-<div id="cols" hidden>
-<h2>2. Describe the task</h2>
-<label>Target column (binary classification) <select id="target"></select></label>
-<label>Group column, optional (e.g. patient_id, customer_id) <select id="group"></select></label>
-<label>Time column, optional (rows sorted by it for a time-based split) <select id="time"></select></label>
-<button id="run">Run audit</button>
-</div>
+<!-- HOME -->
+<section class="page" id="page-home">
+  <div class="hero"><div class="wrap">
+    <span class="pill">PakAngels GenAI &amp; Agentic AI Hackathon | Cohort 12</span>
+    <h1>Your model scored 99%.<br/><span class="grad">Is it real?</span></h1>
+    <p class="lead">ModelProof AI is an agent that audits machine learning projects before anyone trusts them. It finds data leakage, repeated people, duplicate rows and misleading metrics, re-tests the model the honest way, and explains exactly what to fix.</p>
+    <div class="cta"><a class="btn" href="#/audit">Audit your CSV</a><button class="btn ghost" data-sample="hospital">Run live demo</button></div>
+    <div class="trust"><span>Runs in your browser</span><span>Your rows are never uploaded</span><span>Agent powered by Groq</span></div>
+  </div></div>
+
+  <div class="wrap"><div class="problem card">
+    <div><span class="eyebrow">The problem</span><h2>Most "great" models fail the day they ship</h2>
+    <p>A model can look excellent in a notebook because the test data quietly contains the answer, the same patient appears in both train and test, or accuracy hides a model that predicts "no" for everyone. Students, startups and hospitals ship these models because the mistake is invisible in the final number.</p>
+    <p class="muted">Illustrative example: a readmission model gets 98% accuracy. A column that is only filled in <i>after</i> a patient is readmitted gave it the answer. Remove that column and it drops to about 62%.</p></div>
+    <div class="beforeafter"><div class="ba bad"><small>What the notebook says</small><b>98%</b><span>Naive random split</span></div><div class="arrow">→</div><div class="ba good"><small>What ModelProof finds</small><b>62%</b><span>Leak removed, honest split</span></div></div>
+  </div></div>
+
+  <div class="wrap"><h2 class="center">What the agent does</h2>
+  <div class="grid3">
+    <div class="card feat"><i>🔎</i><h3>Detects target leakage</h3><p>Scores every column on how much of the answer it gives away on its own and flags the ones that should not exist at prediction time.</p></div>
+    <div class="card feat"><i>👥</i><h3>Catches identity overlap</h3><p>Shows when the same patient, customer or device lands in both train and test, and what a group split does to the score.</p></div>
+    <div class="card feat"><i>⏱️</i><h3>Tests the future</h3><p>Retrains on the past and tests on the future to expose models that only work on shuffled data.</p></div>
+    <div class="card feat"><i>⚖️</i><h3>Checks the metric</h3><p>Flags class imbalance and reports balanced accuracy, recall and F1 next to accuracy.</p></div>
+    <div class="card feat"><i>🤖</i><h3>Agent that investigates</h3><p>An LLM agent calls real audit tools, re-trains without suspect columns, and writes a ranked fix plan from the evidence.</p></div>
+    <div class="card feat"><i>📄</i><h3>Report and clean data</h3><p>Download the full report and a cleaned CSV with leaky columns and duplicate rows removed.</p></div>
+  </div></div>
+
+  <div class="wrap"><h2 class="center">See it catch a real mistake</h2><p class="center muted">Seven built-in datasets, six with deliberate, realistic problems and one clean control. Or bring your own CSV.</p>
+  <div class="grid3" id="homeSamples"></div><p class="center"><a class="btn ghost" href="#/audit">See all 7 datasets and upload your own</a></p></div>
 </section>
-<section id="out" hidden>
-<div class="card" id="verdict"></div>
-<div class="card"><h2>Findings</h2><div id="findings"></div></div>
-<div class="card"><h2>Model results under different evaluations</h2><div id="results"></div></div>
-<div class="card"><h2>Plain-language explanation (optional, free)</h2>
-<p class="muted">Uses your own free Google Gemini API key. Only the findings text is sent, never your data. The key stays in this tab's memory.</p>
-<input type="password" id="key" placeholder="Gemini API key" />
-<input type="text" id="model" value="gemini-2.0-flash" />
-<button id="explain" class="ghost">Explain findings</button>
-<pre id="llm"></pre></div>
-<button id="download">Download report (.md)</button>
-</section>
+
+<!-- AUDIT -->
+<section class="page" id="page-audit"><div class="wrap">
+  <div class="phead"><div><span class="eyebrow">Audit workspace</span><h1>Audit a dataset</h1><p class="muted">Binary classification CSVs. Everything is computed in your browser.</p></div><span class="agentbadge" id="agentBadge">Checking agent...</span></div>
+  <div class="card" id="loadCard"><h3>1. Choose data</h3>
+    <div class="twocol">
+      <div><h4>Use your own data</h4>
+        <label class="drop" id="drop"><input type="file" id="file" accept=".csv" hidden /><b>Drop a CSV here or click to browse</b><span>Stays in your browser. Nothing is uploaded.</span></label>
+        <ul class="req"><li>A header row and one row per example</li><li>A target column with exactly two values (0/1, yes/no, fraud/ok)</li><li>Optional: a group column (patient, customer, machine) and a time column</li><li>Comma separated, UTF-8</li></ul></div>
+      <div><h4>Or test with a built-in dataset</h4><p class="muted s">Seven datasets: six with planted mistakes and one clean control that should pass. Run an audit or download the CSV to try the upload path.</p>
+        <div class="slist" id="sampleBtns"></div></div>
+    </div>
+  </div>
+  <div class="card" id="cfgCard" hidden><h3>2. Describe the task <small class="muted" id="dsName"></small></h3>
+    <div class="tablewrap" id="preview"></div>
+    <div class="cfg"><label>Target column<select id="target"></select></label><label>Group column (optional)<select id="group"></select><small>Who repeats? patient_id, customer_id...</small></label><label>Time column (optional)<select id="time"></select><small>Date or sequence number</small></label></div>
+    <button class="btn" id="run">Run audit</button> <span class="muted" id="runmsg"></span>
+  </div>
+
+  <div id="out" hidden>
+    <div class="card topcard"><div class="ring" id="ring"><div><b id="ringnum">0</b><small>Trust score</small></div></div>
+      <div class="vtext"><div class="vlevel" id="vlevel"></div><p id="vsum"></p><div class="chips" id="vchips"></div></div>
+      <div class="actions"><button class="btn sm" id="dlReport">Download report</button><button class="btn sm ghost" id="dlClean">Download cleaned CSV</button></div></div>
+    <div class="grid2">
+      <div class="card"><h3>Score by evaluation method</h3><p class="muted s">The drop between bars is the inflation a naive split hides.</p><div class="chart"><canvas id="cEval"></canvas></div></div>
+      <div class="card"><h3>Target-signal per column</h3><p class="muted s">How much of the answer a single column gives away. Above 0.9 is critical.</p><div class="chart"><canvas id="cSignal"></canvas></div></div>
+      <div class="card"><h3>Class distribution</h3><p class="muted s" id="classNote"></p><div class="chart"><canvas id="cClass"></canvas></div></div>
+      <div class="card"><h3>Missing values</h3><p class="muted s" id="missNote"></p><div class="chart"><canvas id="cMiss"></canvas></div></div>
+    </div>
+    <div class="card"><div class="rowhead"><h3>Findings</h3><div class="filters" id="filters"><button data-f="all" class="on">All</button><button data-f="critical">Critical</button><button data-f="warning">Warnings</button><button data-f="ok">Passed</button></div></div><div id="findings"></div></div>
+    <div class="card"><h3>Model results under each evaluation</h3><div class="tablewrap" id="results"></div><p class="muted s" id="resNote"></p></div>
+    <div class="card agent"><div class="rowhead"><h3>🤖 AI audit agent</h3><button class="btn" id="runAgent">Run AI audit agent</button></div>
+      <p class="muted s">The agent calls the audit tools below on your data in the browser, retrains models to test its own theories, and writes a fix plan. Only compact summaries, never raw rows, are sent to the AI.</p>
+      <div id="trace" class="trace"></div><div id="agentOut" class="md"></div>
+      <form id="chatForm" class="chatform" hidden><input id="chatIn" placeholder="Ask the agent: what happens if I also drop age?" autocomplete="off" /><button class="btn sm">Ask</button></form></div>
+  </div>
+</div></section>
+
+<!-- HOW -->
+<section class="page" id="page-how"><div class="wrap">
+  <div class="phead"><div><span class="eyebrow">Method</span><h1>How ModelProof works</h1><p class="muted">A deterministic audit engine plus an LLM agent that can use it as a toolbox.</p></div></div>
+  <div class="steps">
+    <div class="card step"><b>1</b><div><h3>Profile</h3><p>Types, missing values, unique counts and class balance are computed locally for every column.</p></div></div>
+    <div class="card step"><b>2</b><div><h3>Check</h3><p>Leakage, duplicates, ID-like columns, group overlap and missing data checks run in milliseconds.</p></div></div>
+    <div class="card step"><b>3</b><div><h3>Re-test</h3><p>A class-weighted logistic regression is scored with a naive random split, then with leaks removed, duplicates removed, a group split and a time split.</p></div></div>
+    <div class="card step"><b>4</b><div><h3>Investigate</h3><p>The Groq-hosted agent chooses tools, retrains without suspect columns and explains the result with numbers from the tools.</p></div></div>
+  </div>
+  <h2>What each check means</h2>
+  <div class="card tablewrap"><table class="doc"><tr><th>Check</th><th>Why it matters</th><th>Rule</th></tr>
+  <tr><td>Target leakage</td><td>A column that reveals the label makes the score meaningless in production.</td><td>Single-column balanced accuracy above 90% (critical) or 70% (warning), or correlation above those levels.</td></tr>
+  <tr><td>Group overlap</td><td>The model recognises the person instead of learning the pattern.</td><td>More than 20% of test groups also in train (warning), 50% (critical).</td></tr>
+  <tr><td>Duplicate rows</td><td>Copies in both train and test inflate accuracy.</td><td>Over 1% of rows (warning), 10% (critical).</td></tr>
+  <tr><td>Class imbalance</td><td>Accuracy rewards predicting the majority class.</td><td>Minority under 20% (warning), under 5% (critical).</td></tr>
+  <tr><td>ID-like columns</td><td>A unique key can be memorised.</td><td>Over 95% unique text values.</td></tr>
+  <tr><td>Time order</td><td>Random splits let the model see the future.</td><td>Time split reported when a time column is chosen.</td></tr></table></div>
+  <h2>Privacy and architecture</h2>
+  <div class="grid3"><div class="card feat"><h3>Your data stays local</h3><p>The CSV is parsed and every check and model runs in your browser tab.</p></div><div class="card feat"><h3>Key stays on the server</h3><p>The Groq API key lives in a Vercel environment variable inside a small serverless function. The browser never receives it.</p></div><div class="card feat"><h3>Honest limits</h3><p>The checks are heuristics: they flag risks, they do not prove a problem. Binary targets only, and the baseline model is deliberately simple.</p></div></div>
+</div></section>
+
+<!-- TEAM -->
+<section class="page" id="page-team"><div class="wrap">
+  <div class="phead center"><div><span class="eyebrow">The minds behind the agent</span><h1>Meet the team</h1><p class="muted">Built for the PakAngels Generative &amp; Agentic AI Hackathon, Cohort 12.</p></div></div>
+  <div class="grid3" id="teamGrid"></div>
+</div></section>
 </main>
-<footer>ModelProof AI - browser-only, no backend. Checks are heuristics: they flag risks, they do not prove a problem.</footer>
+<footer><div class="wrap"><b>ModelProof AI</b> &middot; Audit before you trust. &middot; Built by Mirza Yasir Abdullah Baig, Maham Fatima, Sana Batool, Nishat Noor, Wajeeha Nisar and Muhammad Zubair. Agent powered by Groq.</div></footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

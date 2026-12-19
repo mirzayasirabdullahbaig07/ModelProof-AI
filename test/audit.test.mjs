@@ -1,13 +1,29 @@
-import { runChecks, runModels } from '../src/audit.js';
-import { sampleCsv } from '../src/sample.js';
+import { runChecks, runModels, evaluate, cleanDataset } from '../src/audit.js';
+import { SAMPLES } from '../src/sample.js';
+import { makeTools } from '../src/agent.js';
+import handler from '../api/chat.js';
 import Papa from 'papaparse';
-const p = Papa.parse(sampleCsv(), { header: true, skipEmptyLines: true });
-const opts = { target: 'churned', group: 'customer_id', time: 'month' };
-const base = runChecks(p.data, p.meta.fields, opts); const m = runModels(p.data, p.meta.fields, opts, base);
-const titles = base.findings.map(f => f.severity + ': ' + f.title); console.log(titles.join('\n')); console.log(m.results.map(r => `${r.name} acc=${r.accuracy.toFixed(3)} bal=${r.balanced.toFixed(3)}`).join('\n'));
-const ok = titles.some(t => t.includes('cancellation_survey_done')) && titles.some(t => t.includes('Group overlap')) && m.results.length >= 3;
-// clean data control: random noise must not raise critical leakage
-let rr = []; for (let i = 0; i < 500; i++) rr.push({ a: Math.random(), b: Math.random(), y: Math.random() > 0.5 ? 1 : 0 });
-const b2 = runChecks(rr, ['a', 'b', 'y'], { target: 'y' }); const falseAlarm = b2.findings.some(f => f.severity === 'critical');
-console.log('control critical findings:', falseAlarm);
-if (!ok || falseAlarm) { console.error('TEST FAILED'); process.exit(1); } console.log('TEST PASSED');
+let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
+const expect = { hospital: ['discharge_followup_billed', 'Group overlap'], loans: ['account_status', 'class imbalance'], churn: ['cancellation_survey_done', 'Group overlap'], fraud: ['chargeback_filed', 'class imbalance'], maintenance: ['maintenance_ticket_opened', 'Group overlap'], dropout: ['withdrawal_form_submitted', 'Group overlap'], clean: [] };
+for (const [k, s] of Object.entries(SAMPLES)) {
+  const p = Papa.parse(s.csv(), { header: true, skipEmptyLines: true }); const o = { target: s.target, group: s.group, time: s.time };
+  const b = runChecks(p.data, p.meta.fields, o); const m = runModels(p.data, o, b); const t = b.findings.filter(f => f.severity === 'critical').map(f => f.title).join(' | ');
+  if (k === 'clean') { ok(b.findings.every(f => f.severity === 'ok'), 'clean control: no critical findings or warnings'); ok(m.results.every(r => r.balanced > 0.6), 'clean control: model is genuinely predictive in every split'); continue; }
+  expect[k].forEach(e => ok(t.toLowerCase().includes(e.toLowerCase()), `${k}: critical finding mentions ${e}`));
+  ok(m.results[0].balanced - m.results[m.results.length - 1].balanced > 0.15, `${k}: honest evaluation lowers score by >15 points`);
+  const tools = makeTools({ rows: p.data, base: b, opts: o, models: m, findings: b.findings });
+  const leak = b.leaky[0]?.c; const r = tools.retrain_without_columns({ columns: [leak], split: 'random' }); ok(r.balanced_accuracy_pct < m.results[0].balanced * 100 - 15, `${k}: agent tool retrain drops score when ${leak} removed`);
+  ok(tools.retrain_without_columns({ columns: ['nope'], split: 'random' }).error, `${k}: tool rejects unknown column`);
+  const c = cleanDataset(p.data, p.meta.fields, b, o); ok(!c.cols.includes(leak) && c.rows.length <= p.data.length, `${k}: cleaned dataset drops leak column`);
+}
+const rr = []; for (let i = 0; i < 600; i++) rr.push({ a: Math.random(), b: Math.random(), c: ['x', 'y', 'z'][i % 3], y: Math.random() > 0.5 ? 1 : 0 });
+ok(!runChecks(rr, ['a', 'b', 'c', 'y'], { target: 'y' }).findings.some(f => f.severity === 'critical'), 'noise control: no critical false alarm');
+// API handler
+const mkRes = () => { const r = { headers: {}, setHeader(k, v) { r.headers[k] = v; }, end(b) { r.body = JSON.parse(b); } }; return r; };
+delete process.env.GROQ_API_KEY; let res = mkRes(); await handler({ method: 'POST', headers: {}, body: { messages: [{ role: 'user', content: 'hi' }] } }, res); ok(res.statusCode === 503, 'api: 503 without key');
+process.env.GROQ_API_KEY = 'gsk_SECRET_TEST'; let sent; globalThis.fetch = async (u, o) => { sent = { u, o }; return { ok: true, status: 200, json: async () => ({ choices: [{ message: { role: 'assistant', content: 'ok', junk: 1 } }], usage: {} }) }; };
+res = mkRes(); await handler({ method: 'POST', headers: {}, body: { messages: [{ role: 'user', content: 'hi' }], model: 'evil', tools: [] } }, res);
+ok(res.statusCode === 200 && res.body.message.content === 'ok', 'api: proxies and returns message'); ok(JSON.parse(sent.o.body).model === 'llama-3.3-70b-versatile', 'api: client cannot choose model'); ok(sent.u.startsWith('https://api.groq.com/'), 'api: fixed endpoint'); ok(!JSON.stringify(res.body).includes('SECRET_TEST'), 'api: key never in response');
+res = mkRes(); await handler({ method: 'POST', headers: {}, body: { messages: [{ role: 'hacker', content: 'x' }] } }, res); ok(res.statusCode === 400, 'api: rejects bad role');
+res = mkRes(); await handler({ method: 'GET', headers: {} }, res); ok(res.body.configured === true && !JSON.stringify(res.body).includes('gsk_'), 'api: GET reports configured without leaking key');
+console.log(fail ? `\n${fail} FAILED` : '\nALL TESTS PASSED'); process.exit(fail ? 1 : 0);

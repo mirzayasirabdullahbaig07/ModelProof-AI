@@ -1,15 +1,20 @@
 # ModelProof AI
 
-Browser-only tool that audits a CSV-based ML project for data leakage, duplicate rows, class imbalance, ID-like columns and group/time overlap, then compares model scores under a naive random split and corrected splits. No backend: your data never leaves the browser.
+An agent that audits machine learning projects for data leakage, repeated people/groups, duplicate rows, class imbalance and misleading splits. Upload a CSV, get a trust score, charts, a ranked findings list, honest re-evaluation (group and time splits), a cleaned dataset, and an LLM agent (Groq) that investigates with real tools and writes a fix plan.
 
-## Run
+- Audit engine and model re-training run **in the browser**; raw rows are never uploaded.
+- The Groq key lives only in a Vercel environment variable, used by `api/chat.js` (serverless). The browser never sees it.
+
+## Run locally
     npm install
-    npm run dev      # local
-    npm test         # checks on built-in sample data
-    npm run build    # output in dist/
+    copy .env.example .env.local     (then put your key in .env.local)
+    npm test
+    npm run dev
 
-## Deploy (free)
-Push to GitHub, import the repo at vercel.com. Vercel detects Vite automatically (build: `npm run build`, output: `dist`).
+## Deploy on Vercel
+1. Import the GitHub repo (Vite is detected automatically).
+2. Project Settings > Environment Variables: add `GROQ_API_KEY` (mark it Sensitive) for Production, Preview and Development. Optional: `GROQ_MODEL` (default `llama-3.3-70b-versatile`).
+3. Deploy (redeploy after adding the variable).
 
 ## Limits
-Binary classification only. Checks are heuristics, not proof. Logistic regression baseline on up to 6000 sampled rows. Optional explanation uses your own free Gemini API key, sends only the findings text.
+Binary classification only. Checks are heuristics, not proof. Baseline is a class-weighted logistic regression on up to 6,000 rows.
