@@ -77,7 +77,7 @@ $('dlClean').onclick = () => { const c = cleanDataset(S.data.rows, S.data.cols, 
 
 // ---------- AI agent ----------
 const badge = $('agentBadge');
-agentStatus().then(s => { badge.textContent = s === 'on' ? 'AI agent online' : s === 'nokey' ? 'AI agent: add GROQ_API_KEY' : 'AI agent unavailable offline'; badge.className = 'agentbadge ' + (s === 'on' ? 'on' : 'off'); });
+agentStatus().then(s => { badge.textContent = s === 'on' ? 'AI agent online' : s === 'nokey' ? 'AI agent offline' : 'AI agent offline'; badge.className = 'agentbadge ' + (s === 'on' ? 'on' : 'off'); });
 function md(t) {
   const lines = esc(t).split('\n'); let h = '', list = null; const close = () => { if (list) { h += `</${list}>`; list = null; } };
   const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');

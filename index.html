@@ -23,7 +23,7 @@
     <h1>Your model scored 99%.<br/><span class="grad">Is it real?</span></h1>
     <p class="lead">ModelProof AI is an agent that audits machine learning projects before anyone trusts them. It finds data leakage, repeated people, duplicate rows and misleading metrics, re-tests the model the honest way, and explains exactly what to fix.</p>
     <div class="cta"><a class="btn" href="#/audit">Audit your CSV</a><button class="btn ghost" data-sample="hospital">Run live demo</button></div>
-    <div class="trust"><span>Runs in your browser</span><span>Your rows are never uploaded</span><span>Agent powered by Groq</span></div>
+    <div class="trust"><span>Runs in your browser</span><span>Your rows are never uploaded</span><span>Built-in AI audit agent</span></div>
   </div></div>
 
   <div class="wrap"><div class="problem card">
@@ -91,7 +91,7 @@
     <div class="card step"><b>1</b><div><h3>Profile</h3><p>Types, missing values, unique counts and class balance are computed locally for every column.</p></div></div>
     <div class="card step"><b>2</b><div><h3>Check</h3><p>Leakage, duplicates, ID-like columns, group overlap and missing data checks run in milliseconds.</p></div></div>
     <div class="card step"><b>3</b><div><h3>Re-test</h3><p>A class-weighted logistic regression is scored with a naive random split, then with leaks removed, duplicates removed, a group split and a time split.</p></div></div>
-    <div class="card step"><b>4</b><div><h3>Investigate</h3><p>The Groq-hosted agent chooses tools, retrains without suspect columns and explains the result with numbers from the tools.</p></div></div>
+    <div class="card step"><b>4</b><div><h3>Investigate</h3><p>The AI agent chooses tools, retrains without suspect columns and explains the result with numbers from the tools.</p></div></div>
   </div>
   <h2>What each check means</h2>
   <div class="card tablewrap"><table class="doc"><tr><th>Check</th><th>Why it matters</th><th>Rule</th></tr>
@@ -102,7 +102,7 @@
   <tr><td>ID-like columns</td><td>A unique key can be memorised.</td><td>Over 95% unique text values.</td></tr>
   <tr><td>Time order</td><td>Random splits let the model see the future.</td><td>Time split reported when a time column is chosen.</td></tr></table></div>
   <h2>Privacy and architecture</h2>
-  <div class="grid3"><div class="card feat"><h3>Your data stays local</h3><p>The CSV is parsed and every check and model runs in your browser tab.</p></div><div class="card feat"><h3>Key stays on the server</h3><p>The Groq API key lives in a Vercel environment variable inside a small serverless function. The browser never receives it.</p></div><div class="card feat"><h3>Honest limits</h3><p>The checks are heuristics: they flag risks, they do not prove a problem. Binary targets only, and the baseline model is deliberately simple.</p></div></div>
+  <div class="grid3"><div class="card feat"><h3>Your data stays local</h3><p>The CSV is parsed and every check and model runs in your browser tab.</p></div><div class="card feat"><h3>Credentials stay private</h3><p>AI access is handled by a small secure server function. No key is ever sent to or stored in your browser.</p></div><div class="card feat"><h3>Honest limits</h3><p>The checks are heuristics: they flag risks, they do not prove a problem. Binary targets only, and the baseline model is deliberately simple.</p></div></div>
 </div></section>
 
 <!-- TEAM -->
@@ -111,7 +111,15 @@
   <div class="grid3" id="teamGrid"></div>
 </div></section>
 </main>
-<footer><div class="wrap"><b>ModelProof AI</b> &middot; Audit before you trust. &middot; Built by Mirza Yasir Abdullah Baig, Maham Fatima, Sana Batool, Nishat Noor, Wajeeha Nisar and Muhammad Zubair. Agent powered by Groq.</div></footer>
+<footer class="foot"><div class="wrap">
+  <div class="fgrid">
+    <div class="fbrand"><a class="brand" href="#/"><svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M16 6l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V9z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12.5 16l2.5 2.5 5-5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>ModelProof <b>AI</b></span></a><p>An AI agent that audits machine learning projects for data leakage and inflated accuracy, so you can trust a model before you ship it.</p></div>
+    <div><h5>Product</h5><a href="#/audit">Audit workspace</a><a href="#/audit">Sample datasets</a><a href="#/how">How it works</a></div>
+    <div><h5>Team</h5><a href="#/team">Mirza Yasir Abdullah Baig</a><a href="#/team">Maham Fatima</a><a href="#/team">Sana Batool</a><a href="#/team">Nishat Noor</a><a href="#/team">Wajeeha Nisar</a><a href="#/team">Muhammad Zubair</a></div>
+    <div><h5>Built for</h5><span>PakAngels Generative &amp; Agentic AI Training</span><span>Cohort 12 Hackathon</span><h5 class="mt">Privacy</h5><span>Your CSV is processed in your browser.</span></div>
+  </div>
+  <div class="fbot"><span>&copy; 2026 ModelProof AI. All rights reserved.</span><span>Audit before you trust.</span></div>
+</div></footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
